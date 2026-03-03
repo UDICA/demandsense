@@ -1,0 +1,6 @@
+apiVersion: v2
+name: demand-sense
+description: Production demand forecasting with automated drift detection and retraining
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

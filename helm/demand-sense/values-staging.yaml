@@ -1,0 +1,24 @@
+# Staging environment overrides
+replicaCount:
+  api: 1
+  dashboard: 1
+  mlflow: 1
+
+autoscaling:
+  enabled: false
+
+ingress:
+  enabled: true
+  hosts:
+    - host: demandsense-staging.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service: dashboard
+        - path: /api
+          pathType: Prefix
+          service: api
+
+postgresql:
+  storage:
+    size: 5Gi

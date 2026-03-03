@@ -1,0 +1,183 @@
+{{- if .Values.networkPolicy.enabled }}
+---
+# API: can receive traffic from dashboard and ingress, can connect to PostgreSQL and MLflow
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "demand-sense.fullname" . }}-api
+  labels:
+    {{- include "demand-sense.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "demand-sense.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: dashboard
+      ports:
+        - port: {{ .Values.api.port }}
+          protocol: TCP
+    # Allow ingress controller traffic
+    - from: []
+      ports:
+        - port: {{ .Values.api.port }}
+          protocol: TCP
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: postgres
+      ports:
+        - port: 5432
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: mlflow
+      ports:
+        - port: {{ .Values.mlflow.port }}
+          protocol: TCP
+    # Allow DNS resolution
+    - to: []
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+---
+# Dashboard: can receive external traffic, can connect to API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "demand-sense.fullname" . }}-dashboard
+  labels:
+    {{- include "demand-sense.labels" . | nindent 4 }}
+    app.kubernetes.io/component: dashboard
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "demand-sense.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: dashboard
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow ingress controller traffic
+    - from: []
+      ports:
+        - port: {{ .Values.dashboard.port }}
+          protocol: TCP
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: api
+      ports:
+        - port: {{ .Values.api.port }}
+          protocol: TCP
+    # Allow DNS resolution
+    - to: []
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+---
+# PostgreSQL: accepts connections from API, MLflow, drift detection, and retraining
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "demand-sense.fullname" . }}-postgres
+  labels:
+    {{- include "demand-sense.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "demand-sense.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: api
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: mlflow
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: drift-detection
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: retraining
+      ports:
+        - port: 5432
+          protocol: TCP
+---
+# MLflow: accepts connections from API, drift detection, and retraining
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "demand-sense.fullname" . }}-mlflow
+  labels:
+    {{- include "demand-sense.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mlflow
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "demand-sense.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: mlflow
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: api
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: drift-detection
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: retraining
+      ports:
+        - port: {{ .Values.mlflow.port }}
+          protocol: TCP
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "demand-sense.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: postgres
+      ports:
+        - port: 5432
+          protocol: TCP
+    # Allow DNS resolution
+    - to: []
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+{{- end }}

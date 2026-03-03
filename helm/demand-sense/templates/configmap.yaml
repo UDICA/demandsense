@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "demand-sense.fullname" . }}-config
+  labels:
+    {{- include "demand-sense.labels" . | nindent 4 }}
+data:
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  FORECAST_HORIZON_DAYS: {{ .Values.config.forecastHorizonDays | quote }}
+  FORECAST_MODEL_TYPE: {{ .Values.config.forecastModelType | quote }}
+  DRIFT_PSI_THRESHOLD: {{ .Values.config.driftPsiThreshold | quote }}
+  DRIFT_KS_THRESHOLD: {{ .Values.config.driftKsThreshold | quote }}
+  DRIFT_JS_THRESHOLD: {{ .Values.config.driftJsThreshold | quote }}
+  RETRAIN_COOLDOWN_HOURS: {{ .Values.config.retrainCooldownHours | quote }}
+  RETRAIN_CHAMPION_MARGIN: {{ .Values.config.retrainChampionMargin | quote }}

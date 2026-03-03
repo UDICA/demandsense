@@ -1,0 +1,50 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "demand-sense.fullname" . }}-retraining
+  labels:
+    {{- include "demand-sense.labels" . | nindent 4 }}
+    app.kubernetes.io/component: retraining
+spec:
+  schedule: {{ .Values.retraining.schedule | quote }}
+  concurrencyPolicy: {{ .Values.retraining.concurrencyPolicy }}
+  failedJobsHistoryLimit: {{ .Values.retraining.failedJobsHistoryLimit }}
+  successfulJobsHistoryLimit: {{ .Values.retraining.successfulJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: {{ .Values.retraining.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "demand-sense.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: retraining
+        spec:
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          restartPolicy: OnFailure
+          containers:
+            - name: retraining
+              image: "{{ .Values.image.api.repository }}:{{ .Values.image.api.tag }}"
+              imagePullPolicy: {{ .Values.image.api.pullPolicy }}
+              command:
+                - python
+                - -m
+                - src.retraining.trigger
+                - --scheduled
+              envFrom:
+                - configMapRef:
+                    name: {{ include "demand-sense.fullname" . }}-config
+              env:
+                - name: DATABASE_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "demand-sense.fullname" . }}-secrets
+                      key: database-password
+                - name: DATABASE_URL
+                  value: {{ include "demand-sense.databaseUri" . | quote }}
+                - name: MLFLOW_TRACKING_URI
+                  value: {{ include "demand-sense.mlflowTrackingUri" . | quote }}
+              resources:
+                {{- toYaml .Values.retraining.resources | nindent 16 }}

@@ -1,0 +1,150 @@
+# -- Global settings
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount:
+  api: 2
+  dashboard: 1
+  mlflow: 1
+
+image:
+  api:
+    repository: ghcr.io/demandsense/api
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  dashboard:
+    repository: ghcr.io/demandsense/dashboard
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  mlflow:
+    repository: ghcr.io/mlflow/mlflow
+    tag: "v2.12.1"
+    pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# -- API Configuration
+api:
+  port: 8000
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+# -- Dashboard Configuration
+dashboard:
+  port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# -- MLflow Configuration
+mlflow:
+  port: 5000
+  artifactStorageSize: 5Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# -- PostgreSQL Configuration
+postgresql:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  auth:
+    database: demandsense
+    username: postgres
+    password: postgres  # Override in production!
+  storage:
+    size: 10Gi
+    storageClass: ""
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+# -- Drift Detection Configuration
+driftDetection:
+  schedule: "0 0 * * *"  # Daily at midnight
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 5
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+# -- Retraining Configuration
+retraining:
+  schedule: "0 6 * * 0"  # Weekly Sunday 6am
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 5
+  activeDeadlineSeconds: 3600  # 1 hour max
+  resources:
+    requests:
+      cpu: "1"
+      memory: 2Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi
+
+# -- Horizontal Pod Autoscaler
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilization: 70
+
+# -- Ingress Configuration
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: demandsense.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: dashboard
+        - path: /api
+          pathType: Prefix
+          service: api
+        - path: /health
+          pathType: Prefix
+          service: api
+  tls: []
+
+# -- Network Policy
+networkPolicy:
+  enabled: true
+
+# -- Application Configuration
+config:
+  logLevel: INFO
+  forecastHorizonDays: 30
+  forecastModelType: lightgbm
+  driftPsiThreshold: "0.2"
+  driftKsThreshold: "0.05"
+  driftJsThreshold: "0.1"
+  retrainCooldownHours: 24
+  retrainChampionMargin: "0.05"
