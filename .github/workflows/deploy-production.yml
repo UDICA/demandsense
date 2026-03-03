@@ -1,0 +1,56 @@
+name: Deploy to Production
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract version tag
+        id: version
+        run: echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/demandsense-api:${{ steps.version.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/demandsense-api:latest
+
+      - name: Build and push Dashboard image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/demandsense-dashboard:${{ steps.version.outputs.tag }}
+            ghcr.io/${{ github.repository_owner }}/demandsense-dashboard:latest
+
+  validate-helm:
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Validate production template
+        run: |
+          helm template demandsense helm/demand-sense/ \
+            -f helm/demand-sense/values-production.yaml \
+            --set image.api.tag=${{ steps.version.outputs.tag || github.sha }} \
+            --set image.dashboard.tag=${{ steps.version.outputs.tag || github.sha }}
