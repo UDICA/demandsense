@@ -133,3 +133,7 @@ def create_app() -> FastAPI:
     app.include_router(drift.router)
 
     return app
+
+
+# Module-level instance for ASGI servers (uvicorn, gunicorn).
+app = create_app()
