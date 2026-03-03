@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+coverage.xml
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Data artifacts
+*.csv
+*.parquet
+*.pkl
+*.joblib
+!sample-data/*.csv
+
+# Docker volumes
+docker-volumes/
+postgres-data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project planning (not part of the deliverable)
+CLAUDE.md
+PLAN.md
