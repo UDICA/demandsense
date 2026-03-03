@@ -100,7 +100,7 @@ class FeatureEngineer:
 
         # 9. Return only relevant columns: date, target, and features.
         keep = ["date", self._TARGET] + [c for c in feature_cols if c in work.columns]
-        return work[keep]
+        return pd.DataFrame(work[keep])
 
     def get_feature_names(self) -> list[str]:
         """Return an ordered list of all feature column names this engineer produces.
