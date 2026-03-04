@@ -16,8 +16,8 @@ function formatDate(dateStr: string | null): string {
   }
 }
 
-function formatMetric(value: number | null): string {
-  return value !== null ? value.toFixed(3) : '--'
+function formatMetric(value: number | null | undefined): string {
+  return value != null ? value.toFixed(3) : '--'
 }
 
 /**

@@ -19,14 +19,16 @@ import argparse
 import os
 import sys
 
-# Ensure the backend package is importable when running from the project root
-# or from inside the scripts/ directory.
+# Ensure the backend package is importable when running from the project root,
+# from inside the scripts/ directory, or from within a Docker container where
+# the layout is /app/src/ instead of /app/backend/src/.
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(SCRIPT_DIR)
 BACKEND_DIR = os.path.join(PROJECT_DIR, "backend")
 
-if BACKEND_DIR not in sys.path:
-    sys.path.insert(0, BACKEND_DIR)
+for candidate in [BACKEND_DIR, PROJECT_DIR]:
+    if candidate not in sys.path:
+        sys.path.insert(0, candidate)
 
 
 def parse_args() -> argparse.Namespace:

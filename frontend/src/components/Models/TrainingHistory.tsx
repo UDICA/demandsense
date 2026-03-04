@@ -22,8 +22,9 @@ function formatDate(dateStr: string | null): string {
 export function TrainingHistory({ models }: TrainingHistoryProps) {
   // Show most recent first
   const sorted = [...models].sort((a, b) => {
-    if (!a.training_date || !b.training_date) return 0
-    return b.training_date.localeCompare(a.training_date)
+    const aDate = a.training_date ?? ''
+    const bDate = b.training_date ?? ''
+    return bDate.localeCompare(aDate)
   })
 
   if (sorted.length === 0) {

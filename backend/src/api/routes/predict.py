@@ -7,7 +7,7 @@ retroactively once actuals arrive.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pandas as pd
@@ -97,15 +97,23 @@ async def _generate_forecast(
     forecasts: list[ForecastPoint] = []
     forecast_dicts: list[dict[str, Any]] = []
     for i, date in enumerate(result.dates):
+        # Convert Pandas Timestamp to tz-aware Python datetime for PostgreSQL.
+        if hasattr(date, "to_pydatetime"):
+            py_date = date.to_pydatetime()
+        else:
+            py_date = date
+        if py_date.tzinfo is None:
+            py_date = py_date.replace(tzinfo=timezone.utc)
+
         point = ForecastPoint(
-            date=date,
+            date=py_date,
             predicted=round(float(result.predicted[i]), 2),
             lower_90=round(float(result.lower_bound[i]), 2),
             upper_90=round(float(result.upper_bound[i]), 2),
         )
         forecasts.append(point)
         forecast_dicts.append({
-            "date": date,
+            "date": py_date,
             "predicted": float(result.predicted[i]),
             "lower_90": float(result.lower_bound[i]),
             "upper_90": float(result.upper_bound[i]),
@@ -118,14 +126,15 @@ async def _generate_forecast(
                 await state.prediction_logger.log_prediction(
                     session=session,
                     product_id=product_id,
-                    prediction_date=datetime.now(),
+                    prediction_date=datetime.now(timezone.utc),
                     forecasts=forecast_dicts,
                     model_version=version,
                 )
                 await session.commit()
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
             # Prediction logging must not break the forecast response.
-            pass
+            import logging
+            logging.getLogger(__name__).error("Prediction logging failed: %s", exc, exc_info=True)
 
     return PredictResponse(
         product_id=product_id,

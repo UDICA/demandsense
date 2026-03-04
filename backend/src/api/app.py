@@ -123,7 +123,7 @@ def create_app() -> FastAPI:
     )
 
     # Register route modules.
-    from src.api.routes import actuals, drift, health, metrics, models, predict
+    from src.api.routes import actuals, drift, health, metrics, models, predict, retrain
 
     app.include_router(health.router)
     app.include_router(predict.router)
@@ -131,6 +131,7 @@ def create_app() -> FastAPI:
     app.include_router(models.router)
     app.include_router(metrics.router)
     app.include_router(drift.router)
+    app.include_router(retrain.router)
 
     return app
 

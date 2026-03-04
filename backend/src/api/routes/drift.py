@@ -99,6 +99,75 @@ async def get_drift_events(
     ]
 
 
+@router.post("/drift/check")
+async def trigger_drift_check() -> dict:
+    """Run an on-demand drift detection check.
+
+    Pulls recent predictions and actuals, runs the concept drift detector,
+    persists results, and returns the outcome.  In production this is
+    performed by a Kubernetes CronJob; this endpoint enables manual checks
+    and local development testing.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    import numpy as np
+    from sqlalchemy import select as sa_select
+
+    from src.api.app import get_app_state
+    from src.config import get_settings
+    from src.drift.monitor import DriftMonitor
+    from src.utils.database import ActualRecord, PredictionRecord
+
+    state = get_app_state()
+    if state.session_factory is None:
+        raise HTTPException(status_code=503, detail="Database not available.")
+
+    settings = get_settings()
+    monitor = DriftMonitor(settings)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+
+    async with state.session_factory() as session:
+        preds = list(
+            (await session.execute(
+                sa_select(PredictionRecord).where(PredictionRecord.forecast_date >= cutoff)
+            )).scalars().all()
+        )
+        acts = list(
+            (await session.execute(
+                sa_select(ActualRecord).where(ActualRecord.date >= cutoff)
+            )).scalars().all()
+        )
+
+        # Build matching arrays.
+        actual_lookup: dict[tuple, float] = {}
+        for a in acts:
+            actual_lookup[(a.product_id, str(a.date)[:10])] = a.actual_demand
+
+        matched_pred = []
+        matched_actual = []
+        for p in preds:
+            key = (p.product_id, str(p.forecast_date)[:10])
+            if key in actual_lookup:
+                matched_pred.append(p.predicted_demand)
+                matched_actual.append(actual_lookup[key])
+
+        if not matched_pred:
+            return {"status": "skipped", "reason": "No matched prediction-actual pairs found."}
+
+        result = monitor.run_full_check(
+            predictions=np.array(matched_pred),
+            actuals=np.array(matched_actual),
+        )
+        await monitor.persist_result(session, result)
+        await session.commit()
+
+    return {
+        "status": result.overall_status,
+        "concept_drift": result.concept_drift.status if result.concept_drift else None,
+        "data_drift": result.data_drift.overall_status if result.data_drift else None,
+    }
+
+
 def _severity_to_status(severity: str) -> SystemStatus:
     """Map a drift event severity string to a :class:`SystemStatus`."""
     mapping = {

@@ -37,6 +37,9 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 # Copy application source.
 COPY src/ ./src/
 
+# Ensure the shared MLflow artifacts volume is writable by the non-root user.
+RUN mkdir -p /mlartifacts && chown appuser:appuser /mlartifacts
+
 USER appuser
 
 EXPOSE 8000

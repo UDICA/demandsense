@@ -18,7 +18,9 @@ services:
 
   # ── MLflow tracking server — model registry and experiment tracking ──────────
   mlflow:
-    image: ghcr.io/mlflow/mlflow:v2.12.1
+    build:
+      context: ./mlflow
+      dockerfile: Dockerfile
     command: >
       mlflow server
         --backend-store-uri postgresql://postgres:postgres@postgres:5432/demandsense
@@ -47,7 +49,9 @@ services:
       API_PORT: "8000"
       LOG_LEVEL: INFO
     volumes:
-      - mlflow_artifacts:/mlartifacts:ro
+      - mlflow_artifacts:/mlartifacts
+      - ./sample-data:/app/sample-data:ro
+      - ./scripts:/app/scripts:ro
     depends_on:
       postgres:
         condition: service_healthy

@@ -175,12 +175,14 @@ async def get_metrics_history(
         uppers = np.array([r[3] for r in rows])
 
         history.append({
-            "date": date_str,
+            "period_start": date_str,
+            "period_end": date_str,
             "mae": round(compute_mae(actuals, predicted), 4),
             "mape": round(compute_mape(actuals, predicted), 4),
             "rmse": round(compute_rmse(actuals, predicted), 4),
             "coverage_90": round(compute_coverage(actuals, lowers, uppers), 4),
-            "num_points": len(rows),
+            "num_predictions": len(rows),
+            "num_actuals": len(rows),
         })
 
     return history

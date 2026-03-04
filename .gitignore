@@ -58,6 +58,10 @@ postgres-data/
 .DS_Store
 Thumbs.db
 
+# Playwright MCP artifacts
+.playwright-mcp/
+*.png
+
 # Project planning (not part of the deliverable)
 CLAUDE.md
 PLAN.md

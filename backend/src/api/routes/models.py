@@ -56,11 +56,14 @@ async def model_history() -> list[dict[str, Any]]:
         history.append({
             "model_version": state.model_loader.version or "unknown",
             "model_type": state.model_loader.model_type or "unknown",
-            "loaded_at": (
+            "training_date": (
                 state.model_loader.loaded_at.isoformat()
                 if state.model_loader.loaded_at
                 else None
             ),
+            "mae": None,
+            "mape": None,
+            "rmse": None,
             "status": "active",
         })
 
