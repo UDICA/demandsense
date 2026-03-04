@@ -100,22 +100,32 @@ async def get_drift_events(
 
 
 @router.post("/drift/check")
-async def trigger_drift_check() -> dict:
+async def trigger_drift_check(
+    data_path: str = Query(
+        default="/app/sample-data/demand_history.csv",
+        description="Path to the training data CSV (used for reference distributions).",
+    ),
+) -> dict:
     """Run an on-demand drift detection check.
 
     Pulls recent predictions and actuals, runs the concept drift detector,
-    persists results, and returns the outcome.  In production this is
-    performed by a Kubernetes CronJob; this endpoint enables manual checks
-    and local development testing.
+    and optionally runs data drift detection by comparing reference feature
+    distributions from the training data against recent actuals.
+
+    In production this is performed by a Kubernetes CronJob; this endpoint
+    enables manual checks and local development testing.
     """
+    import os
     from datetime import datetime, timedelta, timezone
 
     import numpy as np
+    import pandas as pd
     from sqlalchemy import select as sa_select
 
     from src.api.app import get_app_state
     from src.config import get_settings
     from src.drift.monitor import DriftMonitor
+    from src.forecasting.features import FeatureEngineer
     from src.utils.database import ActualRecord, PredictionRecord
 
     state = get_app_state()
@@ -138,34 +148,96 @@ async def trigger_drift_check() -> dict:
             )).scalars().all()
         )
 
-        # Build matching arrays.
+        # Build matching arrays for concept drift.
         actual_lookup: dict[tuple, float] = {}
         for a in acts:
             actual_lookup[(a.product_id, str(a.date)[:10])] = a.actual_demand
 
-        matched_pred = []
-        matched_actual = []
+        matched_pred: list[float] = []
+        matched_actual: list[float] = []
         for p in preds:
             key = (p.product_id, str(p.forecast_date)[:10])
             if key in actual_lookup:
                 matched_pred.append(p.predicted_demand)
                 matched_actual.append(actual_lookup[key])
 
-        if not matched_pred:
+        # Data drift: compare reference feature distributions from training
+        # data against features derived from recent actuals.
+        reference_features: dict[str, np.ndarray] | None = None
+        current_features: dict[str, np.ndarray] | None = None
+
+        if os.path.exists(data_path) and acts:
+            try:
+                df = pd.read_csv(data_path, parse_dates=["date"])
+                fe = FeatureEngineer(
+                    lag_windows=settings.lag_windows,
+                    rolling_windows=settings.rolling_windows,
+                )
+                ref_df = fe.create_features(df)
+                feature_names = fe.get_feature_names()
+
+                # Reference: features from first 70% of training data.
+                n = len(ref_df)
+                ref_slice = ref_df.iloc[: int(n * 0.7)]
+
+                # Current: build features from recent actuals.
+                actuals_df = pd.DataFrame([
+                    {
+                        "date": pd.Timestamp(a.date),
+                        "product_id": a.product_id,
+                        "demand": a.actual_demand,
+                    }
+                    for a in acts
+                ])
+                # Need enough rows to compute lag/rolling features.
+                if len(actuals_df) >= 30:
+                    cur_df = fe.create_features(actuals_df)
+                    # Extract feature arrays for each feature present in both.
+                    reference_features = {}
+                    current_features = {}
+                    for fname in feature_names:
+                        if fname in ref_slice.columns and fname in cur_df.columns:
+                            ref_vals = ref_slice[fname].dropna().values
+                            cur_vals = cur_df[fname].dropna().values
+                            if len(ref_vals) > 0 and len(cur_vals) > 0:
+                                reference_features[fname] = ref_vals
+                                current_features[fname] = cur_vals
+            except Exception as exc:
+                # Data drift is best-effort; don't fail the whole check.
+                import logging
+                logging.getLogger(__name__).warning(
+                    "Data drift check skipped: %s", exc
+                )
+
+        if not matched_pred and reference_features is None:
             return {"status": "skipped", "reason": "No matched prediction-actual pairs found."}
 
         result = monitor.run_full_check(
-            predictions=np.array(matched_pred),
-            actuals=np.array(matched_actual),
+            reference_features=reference_features,
+            current_features=current_features,
+            predictions=np.array(matched_pred) if matched_pred else None,
+            actuals=np.array(matched_actual) if matched_actual else None,
         )
         await monitor.persist_result(session, result)
         await session.commit()
 
-    return {
+    response: dict = {
         "status": result.overall_status,
         "concept_drift": result.concept_drift.status if result.concept_drift else None,
         "data_drift": result.data_drift.overall_status if result.data_drift else None,
     }
+    if result.data_drift and result.data_drift.feature_results:
+        response["data_drift_features"] = [
+            {
+                "feature": r.feature,
+                "psi": round(r.psi, 4),
+                "ks_p_value": round(r.ks_p_value, 4),
+                "js_divergence": round(r.js_divergence, 4),
+                "status": r.status,
+            }
+            for r in result.data_drift.feature_results
+        ]
+    return response
 
 
 def _severity_to_status(severity: str) -> SystemStatus:

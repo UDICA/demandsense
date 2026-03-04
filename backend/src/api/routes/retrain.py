@@ -27,6 +27,7 @@ async def trigger_retraining(
     ),
     n_trials: int = Query(default=5, ge=1, le=50, description="Optuna trial count."),
     force: bool = Query(default=False, description="Bypass cooldown check."),
+    margin: float | None = Query(default=None, ge=0.0, le=1.0, description="Override champion margin (0.0-1.0)."),
 ) -> dict[str, Any]:
     """Run the full retraining pipeline: train, compare, promote if better.
 
@@ -87,6 +88,9 @@ async def trigger_retraining(
                     f"{settings.retrain_cooldown_hours}h. Use force=true to bypass."
                 ),
             }
+
+    if margin is not None:
+        settings = settings.model_copy(update={"retrain_champion_margin": margin})
 
     scheduler = RetrainingScheduler(settings)
 
