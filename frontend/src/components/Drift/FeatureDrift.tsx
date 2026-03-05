@@ -22,10 +22,10 @@ interface BarDataPoint {
 }
 
 const STATUS_COLORS: Record<SystemStatus, string> = {
-  healthy: '#22c55e',
+  healthy: '#84cc16',
   warning: '#eab308',
   critical: '#ef4444',
-  retraining: '#3b82f6',
+  retraining: '#9333ea',
 }
 
 /**

@@ -17,9 +17,9 @@ const navItems: NavItem[] = [
 /** Vertical navigation sidebar with route links and active state highlighting. */
 export function Sidebar() {
   return (
-    <aside className="flex w-56 flex-col bg-slate-800 text-slate-300">
-      <div className="flex h-14 items-center px-5 border-b border-slate-700">
-        <span className="text-sm font-medium text-slate-400 uppercase tracking-wider">
+    <aside className="flex w-56 flex-col bg-purple-900 text-purple-200">
+      <div className="flex h-14 items-center px-5 border-b border-purple-800">
+        <span className="text-sm font-medium text-purple-300 uppercase tracking-wider">
           Monitoring
         </span>
       </div>
@@ -32,8 +32,8 @@ export function Sidebar() {
               clsx(
                 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-slate-700 text-white'
-                  : 'text-slate-300 hover:bg-slate-700/50 hover:text-white',
+                  ? 'bg-purple-700 text-white'
+                  : 'text-purple-200 hover:bg-purple-700/50 hover:text-white',
               )
             }
           >

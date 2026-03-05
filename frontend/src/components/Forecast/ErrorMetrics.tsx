@@ -33,9 +33,9 @@ function MetricCard({ label, value, unit, color }: MetricCardProps) {
 export function ErrorMetrics({ metrics }: ErrorMetricsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <MetricCard label="MAE" value={metrics?.mae ?? null} unit="units" color="text-emerald-600" />
+      <MetricCard label="MAE" value={metrics?.mae ?? null} unit="units" color="text-lime-600" />
       <MetricCard label="MAPE" value={metrics?.mape ?? null} unit="%" color="text-amber-600" />
-      <MetricCard label="RMSE" value={metrics?.rmse ?? null} unit="units" color="text-blue-600" />
+      <MetricCard label="RMSE" value={metrics?.rmse ?? null} unit="units" color="text-purple-600" />
     </div>
   )
 }

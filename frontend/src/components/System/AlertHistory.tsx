@@ -9,7 +9,7 @@ interface AlertHistoryProps {
 const severityColors: Record<string, string> = {
   critical: 'text-red-700 bg-red-50',
   warning: 'text-yellow-700 bg-yellow-50',
-  info: 'text-blue-700 bg-blue-50',
+  info: 'text-purple-700 bg-purple-50',
 }
 
 function formatDate(dateStr: string): string {

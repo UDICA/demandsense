@@ -86,8 +86,8 @@ export function ForecastChart({ history }: ForecastChartProps) {
             type="monotone"
             dataKey="rmse"
             name="RMSE"
-            fill="#dbeafe"
-            stroke="#3b82f6"
+            fill="#f3e8ff"
+            stroke="#9333ea"
             fillOpacity={0.3}
             strokeWidth={1.5}
           />
@@ -95,7 +95,7 @@ export function ForecastChart({ history }: ForecastChartProps) {
             type="monotone"
             dataKey="mae"
             name="MAE"
-            stroke="#22c55e"
+            stroke="#84cc16"
             strokeWidth={2}
             dot={false}
           />

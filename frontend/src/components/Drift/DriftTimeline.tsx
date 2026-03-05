@@ -9,7 +9,7 @@ interface DriftTimelineProps {
 const severityStyles: Record<string, { dot: string; badge: string; badgeBg: string }> = {
   critical: { dot: 'bg-red-500', badge: 'text-red-700', badgeBg: 'bg-red-50' },
   warning: { dot: 'bg-yellow-500', badge: 'text-yellow-700', badgeBg: 'bg-yellow-50' },
-  info: { dot: 'bg-blue-500', badge: 'text-blue-700', badgeBg: 'bg-blue-50' },
+  info: { dot: 'bg-purple-500', badge: 'text-purple-700', badgeBg: 'bg-purple-50' },
 }
 
 function getSeverityStyle(severity: string) {

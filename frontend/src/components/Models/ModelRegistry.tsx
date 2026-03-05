@@ -60,13 +60,13 @@ export function ModelRegistry({ models, currentVersion }: ModelRegistryProps) {
                   key={model.model_version}
                   className={clsx(
                     'transition-colors',
-                    isCurrent ? 'bg-blue-50' : 'hover:bg-slate-50',
+                    isCurrent ? 'bg-purple-50' : 'hover:bg-slate-50',
                   )}
                 >
                   <td className="py-2.5 pr-4 font-medium text-slate-800">
                     {model.model_version}
                     {isCurrent && (
-                      <span className="ml-2 inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                      <span className="ml-2 inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
                         production
                       </span>
                     )}

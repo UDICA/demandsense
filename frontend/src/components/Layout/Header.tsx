@@ -9,7 +9,7 @@ interface HeaderProps {
 export function Header({ systemStatus }: HeaderProps) {
   return (
     <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-6">
-      <h1 className="text-lg font-semibold text-slate-800 tracking-tight">
+      <h1 className="text-lg font-semibold text-purple-900 tracking-tight">
         DemandSense
       </h1>
       <div className="flex items-center gap-3">

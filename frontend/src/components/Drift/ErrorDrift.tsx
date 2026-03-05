@@ -55,7 +55,7 @@ export function ErrorDrift({ status }: ErrorDriftProps) {
                 {current?.toFixed(2) ?? '--'}
               </p>
               {percentChange !== null && (
-                <p className={`mt-0.5 text-xs ${Number(percentChange) > 0 ? 'text-red-500' : 'text-green-500'}`}>
+                <p className={`mt-0.5 text-xs ${Number(percentChange) > 0 ? 'text-red-500' : 'text-lime-600'}`}>
                   {Number(percentChange) > 0 ? '+' : ''}{percentChange}% vs baseline
                 </p>
               )}
@@ -90,9 +90,9 @@ export function ErrorDrift({ status }: ErrorDriftProps) {
               <Line
                 type="monotone"
                 dataKey="mae"
-                stroke="#ef4444"
+                stroke="#9333ea"
                 strokeWidth={2}
-                dot={{ r: 4, fill: '#ef4444' }}
+                dot={{ r: 4, fill: '#9333ea' }}
               />
             </LineChart>
           </ResponsiveContainer>

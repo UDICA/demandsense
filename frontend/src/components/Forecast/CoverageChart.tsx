@@ -85,7 +85,7 @@ export function CoverageChart({ history }: CoverageChartProps) {
             contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e2e8f0' }}
           />
           <ReferenceLine y={90} stroke="#ef4444" strokeDasharray="4 4" label={{ value: '90% target', fontSize: 11, fill: '#ef4444' }} />
-          <Bar dataKey="coverage" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
+          <Bar dataKey="coverage" fill="#9333ea" radius={[4, 4, 0, 0]} maxBarSize={40} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -20,7 +20,7 @@ function StatusCard({ label, value, ok }: StatusCardProps) {
         <span
           className={clsx(
             'inline-block h-2.5 w-2.5 rounded-full',
-            ok ? 'bg-green-500' : 'bg-red-500',
+            ok ? 'bg-lime-500' : 'bg-red-500',
           )}
         />
         <span className="text-sm font-medium text-slate-800">{value}</span>

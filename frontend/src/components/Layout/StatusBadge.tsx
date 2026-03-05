@@ -9,9 +9,9 @@ interface StatusBadgeProps {
 
 const statusConfig: Record<SystemStatus, { bg: string; text: string; dot: string; defaultLabel: string }> = {
   healthy: {
-    bg: 'bg-green-50 border-green-200',
-    text: 'text-green-700',
-    dot: 'bg-green-500',
+    bg: 'bg-lime-50 border-lime-200',
+    text: 'text-lime-700',
+    dot: 'bg-lime-500',
     defaultLabel: 'Healthy',
   },
   warning: {
@@ -27,9 +27,9 @@ const statusConfig: Record<SystemStatus, { bg: string; text: string; dot: string
     defaultLabel: 'Critical',
   },
   retraining: {
-    bg: 'bg-blue-50 border-blue-200',
-    text: 'text-blue-700',
-    dot: 'bg-blue-500',
+    bg: 'bg-purple-50 border-purple-200',
+    text: 'text-purple-700',
+    dot: 'bg-purple-500',
     defaultLabel: 'Retraining',
   },
 }

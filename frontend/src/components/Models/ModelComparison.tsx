@@ -37,7 +37,7 @@ function MetricRow({ label, currentValue, previousValue, lowerIsBetter }: Metric
           <span
             className={clsx(
               'rounded-full px-2 py-0.5 text-xs font-medium',
-              improved ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700',
+              improved ? 'bg-lime-50 text-lime-700' : 'bg-red-50 text-red-700',
             )}
           >
             {delta > 0 ? '+' : ''}{delta.toFixed(1)}%
